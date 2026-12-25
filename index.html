@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>NOËL 2026 — A Living 3D Winter Atelier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Full-viewport 3D canvas -->
+  <canvas id="scene-canvas" aria-label="Interactive 3D Christmas winter wonderland featuring a sculpted fir tree, glowing alpine cabin, orbiting golden sleigh, aurora sky, falling snow, and floating wish lanterns"></canvas>
+  <div id="webgl-fallback" class="webgl-fallback" hidden>
+    <h2>Merry Christmas 2026</h2>
+    <p>WebGL is unavailable on this device, so the interactive 3D snow globe could not initialize.</p>
+  </div>
+
+  <!-- Minimal floating HUD -->
+  <header class="hud">
+    <a href="#hero" class="wordmark" aria-label="NOËL 2026 Home">
+      <span class="wordmark-star" aria-hidden="true">✦</span>
+      <span>NOËL</span>
+    </a>
+
+    <nav class="hud-dots" aria-label="Chapters">
+      <a href="#hero" class="dot-link active" data-chapter="0" title="Arrival"><span>Arrival</span></a>
+      <a href="#wishes" class="dot-link" data-chapter="1" title="Wishes"><span>Wishes</span></a>
+      <a href="#moods" class="dot-link" data-chapter="2" title="Atmosphere"><span>Atmosphere</span></a>
+      <a href="#greetings" class="dot-link" data-chapter="3" title="Card"><span>Greeting</span></a>
+    </nav>
+
+    <div class="hud-actions">
+      <button type="button" class="pill-btn" id="btn-dome" aria-pressed="true" title="Toggle glass snow globe dome">
+        <span aria-hidden="true">◯</span>
+        <span class="pill-label">Globe</span>
+      </button>
+      <button type="button" class="pill-btn" id="btn-shake" title="Shake snow globe for a blizzard burst">
+        <span aria-hidden="true">❄</span>
+        <span class="pill-label">Shake</span>
+      </button>
+      <button type="button" class="pill-btn" id="btn-audio" aria-pressed="false" title="Toggle music box melody">
+        <span id="audio-icon" aria-hidden="true">♪</span>
+        <span class="pill-label" id="audio-label">Music</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="story">
+    <!-- Chapter 1: Hero Arrival -->
+    <section id="hero" class="chapter chapter-hero" data-chapter="0">
+      <div class="hero-copy">
+        <p class="eyebrow">Winter Solstice Edition &bull; 2026</p>
+        <h1>Where Winter<br /><em>Turns to Gold.</em></h1>
+        <p class="hero-sub">
+          An interactive 3D snow-globe atelier &mdash; drag anywhere to orbit the village,
+          shake a swirling blizzard, light the aurora, and float a wish into the sky.
+        </p>
+        <div class="hero-cta">
+          <a href="#wishes" class="btn-primary">Release a Wish</a>
+          <button type="button" class="btn-ghost" id="btn-hero-audio">Play Music Box</button>
+        </div>
+      </div>
+
+      <div class="drag-hint" aria-hidden="true">
+        <span>Drag to orbit</span>
+        <span class="hint-sep">&bull;</span>
+        <span>Scroll to journey</span>
+      </div>
+    </section>
+
+    <!-- Chapter 2: Interactive Wish Lanterns -->
+    <section id="wishes" class="chapter chapter-side chapter-left" data-chapter="1">
+      <div class="glass-panel">
+        <p class="eyebrow">Chapter I &bull; Wish Sky</p>
+        <h2>Float a Wish<br />Into the Night</h2>
+        <p class="panel-desc">
+          Write a note for someone you love. Each wish launches a real glowing 3D lantern
+          into orbit around the tree and stays saved in your browser.
+        </p>
+
+        <form id="wish-form" class="wish-form">
+          <label class="field">
+            <span>Your Christmas Wish</span>
+            <input
+              id="wish-input"
+              type="text"
+              maxlength="72"
+              placeholder="Health, laughter, and warm nights ahead…"
+              required
+            />
+          </label>
+
+          <fieldset class="color-picker">
+            <legend>Lantern Glow</legend>
+            <label class="swatch-opt">
+              <input type="radio" name="wishColor" value="#f0cb82" checked />
+              <span class="swatch" style="--sw: #f0cb82"></span>
+              <span>Gold</span>
+            </label>
+            <label class="swatch-opt">
+              <input type="radio" name="wishColor" value="#e05a68" />
+              <span class="swatch" style="--sw: #e05a68"></span>
+              <span>Ruby</span>
+            </label>
+            <label class="swatch-opt">
+              <input type="radio" name="wishColor" value="#5ad1a8" />
+              <span class="swatch" style="--sw: #5ad1a8"></span>
+              <span>Aurora</span>
+            </label>
+            <label class="swatch-opt">
+              <input type="radio" name="wishColor" value="#8fd3ff" />
+              <span class="swatch" style="--sw: #8fd3ff"></span>
+              <span>Frost</span>
+            </label>
+          </fieldset>
+
+          <button type="submit" class="btn-primary btn-full">Launch 3D Wish Lantern</button>
+        </form>
+
+        <div class="wish-sky-list" aria-live="polite">
+          <div class="list-head">
+            <span>Orbiting Wishes (<strong id="wish-count">0</strong>)</span>
+            <button type="button" class="link-btn" id="btn-clear-wishes" hidden>Clear all</button>
+          </div>
+          <ul id="wish-list" class="wish-items"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 3: Lighting & Aurora Atmosphere -->
+    <section id="moods" class="chapter chapter-side chapter-right" data-chapter="2">
+      <div class="glass-panel">
+        <p class="eyebrow">Chapter II &bull; The Twelve Lights</p>
+        <h2>Shape the<br />Winter Sky</h2>
+        <p class="panel-desc">
+          Shift the entire 3D world &mdash; sky shader, aurora curtains, fairy lights,
+          hearth warmth, and snow speed transform live.
+        </p>
+
+        <div class="mood-grid" role="group" aria-label="Lighting mood selector">
+          <button type="button" class="mood-card active" data-mood="hearth">
+            <span class="mood-swatch" style="background: linear-gradient(135deg, #0b1924, #d9a14a)"></span>
+            <strong>Midnight Hearth</strong>
+            <small>Candle gold &amp; pine night</small>
+          </button>
+          <button type="button" class="mood-card" data-mood="aurora">
+            <span class="mood-swatch" style="background: linear-gradient(135deg, #072128, #44e3b8)"></span>
+            <strong>Nordic Aurora</strong>
+            <small>Emerald silk &amp; frost</small>
+          </button>
+          <button type="button" class="mood-card" data-mood="gala">
+            <span class="mood-swatch" style="background: linear-gradient(135deg, #1b1019, #e5a9b8)"></span>
+            <strong>Champagne Gala</strong>
+            <small>Velvet night &amp; rose gold</small>
+          </button>
+          <button type="button" class="mood-card" data-mood="dawn">
+            <span class="mood-swatch" style="background: linear-gradient(135deg, #212c4f, #f2b49d)"></span>
+            <strong>First Dawn</strong>
+            <small>Soft alpine sunrise</small>
+          </button>
+        </div>
+
+        <div class="control-row">
+          <label class="slider-field" for="snow-intensity">
+            <span>Snowfall Intensity</span>
+            <output id="snow-output" for="snow-intensity">Calm</output>
+          </label>
+          <input id="snow-intensity" type="range" min="0.4" max="2.4" step="0.1" value="1" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 4: Personalized Card & Sparkle Finale -->
+    <section id="greetings" class="chapter chapter-side chapter-left" data-chapter="3">
+      <div class="glass-panel">
+        <p class="eyebrow">Chapter III &bull; Keepsake</p>
+        <h2>Gift a Star<br />to Someone Dear</h2>
+        <p class="panel-desc">
+          Craft a warm Christmas greeting card below, trigger a golden chime burst,
+          and copy it to share with friends or family.
+        </p>
+
+        <form id="card-form" class="card-form">
+          <label class="field">
+            <span>Recipient Name</span>
+            <input id="card-name" type="text" maxlength="40" placeholder="e.g. Aarav, Priya, Maa &amp; Papa" value="" />
+          </label>
+          <button type="submit" class="btn-primary btn-full">Celebrate &amp; Copy Wish</button>
+        </form>
+
+        <blockquote class="preview-card" id="card-preview">
+          <span class="preview-mark" aria-hidden="true">✦</span>
+          <p id="card-text">
+            Wishing you warm lights, quiet snow, and a year ahead that feels genuinely bright. Merry Christmas 2026!
+          </p>
+        </blockquote>
+
+        <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>NOËL 2026 &mdash; Crafted procedurally with Three.js &amp; Web Audio</span>
+    <span id="countdown-pill" class="countdown-pill">Merry Christmas!</span>
+  </footer>
+
+  <!-- Toast for quick feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="scene.js"></script>
+</body>
+</html>
